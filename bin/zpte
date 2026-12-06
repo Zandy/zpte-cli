@@ -1,0 +1,106 @@
+#!/usr/bin/env php
+<?php
+/**
+ * ZPTE 一体化 CLI（bin/zpte）
+ *
+ * 命令：
+ *   zpte validate <目录> [--audit] [--json] [--quiet]   批量结构诊断/转义审计
+ *   zpte precompile <tplDir> <cacheDir>                部署期预编译
+ *   zpte gate [并行度]                                  穷举发布门禁（19607 模板）
+ *   zpte lint <文件...>                                 单文件编译检查（Parse error 消息化）
+ *
+ * 引擎定位：ZPTE_ENGINE_DIR 环境变量 > 同级 ../php-template-engine > composer 依赖
+ */
+error_reporting(E_ALL);
+
+// ── 引擎定位（多级回退）──
+$engineDir = null;
+$candidates = array(
+    getenv('ZPTE_ENGINE_DIR') ?: '',
+    dirname(__DIR__) . '/../php-template-engine',
+    dirname(__DIR__, 2) . '/php-template-engine',
+    dirname(dirname(dirname(__DIR__))) . '/php-template-engine',
+);
+foreach ($candidates as $c) {
+    if ($c !== '' && is_file($c . '/Template.php')) {
+        $engineDir = $c;
+        break;
+    }
+}
+if ($engineDir === null) {
+    // composer 依赖（vendor 内）
+    foreach (array(__DIR__ . '/../vendor', __DIR__ . '/../../../..') as $v) {
+        if (is_file($v . '/autoload.php') && is_dir($v . '/zandy/php-template-engine')) {
+            $engineDir = $v . '/zandy/php-template-engine';
+            break;
+        }
+    }
+}
+if ($engineDir === null) {
+    fwrite(STDERR, "zpte: 找不到引擎仓库（Template.php）。请设置 ZPTE_ENGINE_DIR 或 composer require zandy/php-template-engine\n");
+    exit(2);
+}
+require_once $engineDir . '/Template.php';
+
+$args = array_slice($argv, 1);
+$cmd = isset($args[0]) ? array_shift($args) : '';
+
+switch ($cmd) {
+    case 'validate':
+        $scan = $engineDir . '/scripts/validate.php';
+        if (!is_file($scan)) { fwrite(STDERR, "zpte: 找不到 $scan\n"); exit(2); }
+        // validate.php 需要 Zandy_Template（自身 require 引擎——防重复由脚本内处理）
+        $rc = 0;
+        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($scan) . ' ' . implode(' ', array_map('escapeshellarg', $args)), $rc);
+        exit($rc);
+
+    case 'precompile':
+        $pc = $engineDir . '/scripts/precompile.php';
+        if (!is_file($pc)) { fwrite(STDERR, "zpte: 找不到 $pc\n"); exit(2); }
+        $rc = 0;
+        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($pc) . ' ' . implode(' ', array_map('escapeshellarg', $args)), $rc);
+        exit($rc);
+
+    case 'gate':
+        $gate = $engineDir . '/scripts/exhaustive-gate.php';
+        if (!is_file($gate)) { fwrite(STDERR, "zpte: 找不到 $gate\n"); exit(2); }
+        $rc = 0;
+        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($gate) . ' ' . implode(' ', array_map('escapeshellarg', $args)), $rc);
+        exit($rc);
+
+    case 'lint':
+        if (empty($args)) { fwrite(STDERR, "用法: zpte lint <模板文件...>\n"); exit(2); }
+        require_once $engineDir . '/plugins/builtin.php';
+        $fail = 0;
+        foreach ($args as $f) {
+            if (!is_file($f)) { fwrite(STDERR, "lint: 文件不存在：$f\n"); $fail = 1; continue; }
+            $tpl = file_get_contents($f);
+            $code = null;
+            try {
+                Zandy_Template::parse($tpl, dirname($f) . '/', sys_get_temp_dir() . '/zte_lint_' . uniqid() . '/');
+                echo "✓ $f\n";
+            } catch (Throwable $e) {
+                echo "✗ $f: " . $e->getMessage() . "\n";
+                $fail = 1;
+            }
+        }
+        exit($fail);
+
+    case '' or 'help' or '--help' or '-h':
+        echo <<<USAGE
+ZPTE 一体化 CLI
+
+用法:
+  zpte validate <目录> [--audit] [--json] [--quiet]   批量结构诊断（--audit 转义审计）
+  zpte precompile <tplDir> <cacheDir>                 部署期预编译全部模板
+  zpte gate [并行度]                                   穷举发布门禁（19,607 模板）
+  zpte lint <文件...>                                  单模板编译检查
+
+引擎定位: ZPTE_ENGINE_DIR 环境变量 > 同级 ../php-template-engine > composer 依赖
+USAGE;
+        exit(0);
+
+    default:
+        fwrite(STDERR, "zpte: 未知命令 '$cmd'（zpte help 查看用法）\n");
+        exit(2);
+}

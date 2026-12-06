@@ -1,0 +1,16 @@
+{
+    "name": "zandy/zpte-cli",
+    "description": "ZPTE 一体化 CLI：validate / precompile / audit / 穷举门禁 / lint——用户项目 CI 一条命令接入",
+    "license": "MIT",
+    "require": {
+        "php": ">=5.6",
+        "zandy/php-template-engine": "^1.19 || dev-main"
+    },
+    "bin": ["bin/zpte"],
+    "autoload": {
+        "files": ["src/commands.php"]
+    },
+    "repositories": [
+        { "type": "path", "url": "../php-template-engine", "options": { "symlink": true } }
+    ]
+}
