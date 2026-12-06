@@ -15,12 +15,17 @@ error_reporting(E_ALL);
 
 // ── 引擎定位（多级回退）──
 $engineDir = null;
-$candidates = array(
+$candidates = array();
+// phar 自身内置引擎（build-phar.php 打包 Template.php + plugins + scripts）
+if (Phar::running(false) !== '') {
+    $candidates[] = 'phar://' . Phar::running(false);
+}
+$candidates = array_merge($candidates, array(
     getenv('ZPTE_ENGINE_DIR') ?: '',
     dirname(__DIR__) . '/../php-template-engine',
     dirname(__DIR__, 2) . '/php-template-engine',
     dirname(dirname(dirname(__DIR__))) . '/php-template-engine',
-);
+));
 foreach ($candidates as $c) {
     if ($c !== '' && is_file($c . '/Template.php')) {
         $engineDir = $c;
@@ -45,28 +50,71 @@ require_once $engineDir . '/Template.php';
 $args = array_slice($argv, 1);
 $cmd = isset($args[0]) ? array_shift($args) : '';
 
+/**
+ * 引擎 scripts/ 脚本分发执行
+ *
+ * phar 场景：php CLI 无法直接执行 phar:// 流路径的脚本（且 exhaustive-gate
+ * 的 --worker 子进程依赖真实 __FILE__）——落盘临时镜像（保持 Template.php /
+ * plugins / scripts 的相对 require 关系），执行后递归清理。
+ */
+function runEngineScript($engineDir, $script, $args)
+{
+    $path = $engineDir . '/scripts/' . $script;
+    if (!is_file($path)) {
+        fwrite(STDERR, "zpte: 找不到脚本 $path\n");
+        exit(2);
+    }
+    if (strpos($path, 'phar://') !== 0) {
+        // 开发场景（真实引擎仓）：直接执行
+        $rc = 0;
+        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($path) . ' ' . implode(' ', array_map('escapeshellarg', $args)), $rc);
+        exit($rc);
+    }
+    // phar 场景：临时镜像（引擎主文件 + plugins 全量 + 目标脚本）。
+    // glob() 不支持 phar:// 流（返回空）——用 Phar 迭代器列 entries
+    $pharFile = Phar::running(false);
+    $tmpDir = sys_get_temp_dir() . '/zpte_run_' . uniqid() . '/';
+    if (!mkdir($tmpDir, 0700, true)) {
+        fwrite(STDERR, "zpte: 临时镜像目录创建失败\n");
+        exit(2);
+    }
+    copy('phar://' . $pharFile . '/Template.php', $tmpDir . 'Template.php');
+    mkdir($tmpDir . 'plugins');
+    $pharObj = new Phar($pharFile);
+    foreach (new RecursiveIteratorIterator($pharObj) as $entry) {
+        $key = str_replace('\\', '/', (string)$entry);
+        if (strpos($key, '/plugins/') !== false && substr($key, -4) === '.php') {
+            copy($key, $tmpDir . 'plugins/' . basename($key));
+        }
+    }
+    mkdir($tmpDir . 'scripts');
+    copy($path, $tmpDir . 'scripts/' . $script);
+    // 主进程退出时清理镜像（passthru 同步等待，worker 均已结束）；
+    // ZPTE_KEEP_TMP=1 时保留（调试用）
+    if (getenv('ZPTE_KEEP_TMP') !== '1') {
+        register_shutdown_function(function () use ($tmpDir) {
+        foreach (array_merge(glob($tmpDir . '*/*'), glob($tmpDir . '*')) as $f) {
+            @unlink($f);
+        }
+        @rmdir($tmpDir . 'plugins');
+        @rmdir($tmpDir . 'scripts');
+        @rmdir($tmpDir);
+        });
+    }
+    $rc = 0;
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($tmpDir . 'scripts/' . $script) . ' ' . implode(' ', array_map('escapeshellarg', $args)), $rc);
+    exit($rc);
+}
+
 switch ($cmd) {
     case 'validate':
-        $scan = $engineDir . '/scripts/validate.php';
-        if (!is_file($scan)) { fwrite(STDERR, "zpte: 找不到 $scan\n"); exit(2); }
-        // validate.php 需要 Zandy_Template（自身 require 引擎——防重复由脚本内处理）
-        $rc = 0;
-        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($scan) . ' ' . implode(' ', array_map('escapeshellarg', $args)), $rc);
-        exit($rc);
+        runEngineScript($engineDir, 'validate.php', $args);
 
     case 'precompile':
-        $pc = $engineDir . '/scripts/precompile.php';
-        if (!is_file($pc)) { fwrite(STDERR, "zpte: 找不到 $pc\n"); exit(2); }
-        $rc = 0;
-        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($pc) . ' ' . implode(' ', array_map('escapeshellarg', $args)), $rc);
-        exit($rc);
+        runEngineScript($engineDir, 'precompile.php', $args);
 
     case 'gate':
-        $gate = $engineDir . '/scripts/exhaustive-gate.php';
-        if (!is_file($gate)) { fwrite(STDERR, "zpte: 找不到 $gate\n"); exit(2); }
-        $rc = 0;
-        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($gate) . ' ' . implode(' ', array_map('escapeshellarg', $args)), $rc);
-        exit($rc);
+        runEngineScript($engineDir, 'exhaustive-gate.php', $args);
 
     case 'lint':
         if (empty($args)) { fwrite(STDERR, "用法: zpte lint <模板文件...>\n"); exit(2); }
