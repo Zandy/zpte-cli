@@ -26,14 +26,15 @@ jobs:
         run: |
           php -r 'copy(getenv("CI_SERVER_URL")."/".getenv("CI_REPO")."/archive/".getenv("GITHUB_SHA").".tar.gz", "/tmp/cli.tar.gz") || exit(1);'
           php -r 'copy(getenv("CI_SERVER_URL")."/zandy/php-template-engine/archive/main.tar.gz", "/tmp/engine.tar.gz") || exit(1);'
-          php -r '$p = new PharData("/tmp/cli.tar.gz"); $p->decompress();'
-          php -r '$p = new PharData("/tmp/engine.tar.gz"); $p->decompress();'
-          mkdir -p /workspace/php-template-engine
-          cp -r /tmp/engine/php-template-engine-main/. /workspace/php-template-engine/
-          cp -r /tmp/cli/zpte-cli-main/. /workspace/
+          php -r '$p = new PharData("/tmp/cli.tar.gz"); $p->decompress(); $p2 = new PharData("/tmp/cli.tar"); $p2->extractTo("/tmp/cliex", null, true);'
+          php -r '$p = new PharData("/tmp/engine.tar.gz"); $p->decompress(); $p2 = new PharData("/tmp/engine.tar"); $p2->extractTo("/tmp/engineex", null, true);'
+          # archive 顶层目录 = 仓库名（无 -ref 后缀，与 GitHub 不同）
+          mkdir -p /workspace
+          cp -r /tmp/engineex/php-template-engine /workspace/
+          cp -r /tmp/cliex/zpte-cli /workspace/
 
       - name: 冒烟（help / lint 双退出码 / validate / precompile）
-        working-directory: /workspace
+        working-directory: /workspace/zpte-cli
         run: |
           php -l bin/zpte
           php bin/zpte help > /dev/null && echo "help ✓"

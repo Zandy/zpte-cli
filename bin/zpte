@@ -22,7 +22,8 @@ if (Phar::running(false) !== '') {
 }
 $candidates = array_merge($candidates, array(
     getenv('ZPTE_ENGINE_DIR') ?: '',
-    dirname(__DIR__) . '/../php-template-engine',
+    dirname(__DIR__) . '/php-template-engine',       // CI 合并布局（cli 根同级）
+    dirname(__DIR__) . '/../php-template-engine',    // 开发布局（两仓并列）
     dirname(__DIR__, 2) . '/php-template-engine',
     dirname(dirname(dirname(__DIR__))) . '/php-template-engine',
 ));
