@@ -10,6 +10,9 @@ jobs:
   smoke:
     name: PHP ${{ matrix.php }} 冒烟（help / lint / validate / precompile）
     runs-on: ubuntu-latest
+    env:
+      CI_SERVER_URL: ${{ github.server_url }}
+      CI_REPO: ${{ github.repository }}
     container:
       image: docker.m.daocloud.io/library/php:${{ matrix.php }}-cli
     timeout-minutes: 10
