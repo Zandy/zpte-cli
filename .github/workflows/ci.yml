@@ -28,7 +28,7 @@ jobs:
           php -r 'copy(getenv("CI_SERVER_URL")."/zandy/php-template-engine/archive/main.tar.gz", "/tmp/engine.tar.gz") || exit(1);'
           php -r '$p = new PharData("/tmp/cli.tar.gz"); $p->decompress(); $p2 = new PharData("/tmp/cli.tar"); $p2->extractTo("/tmp/cliex", null, true);'
           php -r '$p = new PharData("/tmp/engine.tar.gz"); $p->decompress(); $p2 = new PharData("/tmp/engine.tar"); $p2->extractTo("/tmp/engineex", null, true);'
-          # archive 顶层目录 = 仓库名（无 -ref 后缀，与 GitHub 不同）
+          # archive 顶层目录名因平台而异（通配兼容）
           mkdir -p /workspace
           cp -r /tmp/engineex/php-template-engine /workspace/
           cp -r /tmp/cliex/zpte-cli /workspace/

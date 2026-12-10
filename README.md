@@ -2,7 +2,7 @@ English | [中文](#zpte-cli中文版)
 
 # zpte-cli
 
-All-in-one CLI for the [Zandy PHP Template Engine](https://github.com/zandy/php-template-engine) —
+All-in-one CLI for the [Zandy PHP Template Engine](https://github.com/Zandy/php-template-engine) —
 one command in your project's CI: `vendor/bin/zpte validate templates/`.
 
 ## Commands
@@ -69,7 +69,7 @@ Exit codes: 0 all passed; 1 structural errors / compile failures; 2 usage or env
 
 # zpte-cli（中文版）
 
-[Zandy PHP Template Engine](https://github.com/zandy/php-template-engine) 的一体化 CLI——
+[Zandy PHP Template Engine](https://github.com/Zandy/php-template-engine) 的一体化 CLI——
 用户项目 CI 一条命令接入：`vendor/bin/zpte validate templates/`。
 
 ## 命令
