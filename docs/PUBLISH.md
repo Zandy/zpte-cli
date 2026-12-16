@@ -25,8 +25,8 @@ composer require --dev zandy/zpte-cli        # 拉取引擎依赖
 vendor/bin/zpte validate <模板目录>
 ```
 
-无引擎仓环境直接用 phar：`php -d phar.readonly=0 build-phar.php`
-产出自包含 `dist/zpte.phar`（详见 README「phar（自包含单文件）」）。
+构建 phar 需引擎仓（同级目录或 `ZPTE_ENGINE_DIR`）：`php -d phar.readonly=0 build-phar.php`
+产出自包含 `dist/zpte.phar`；无引擎仓的部署环境直接使用该 phar 即可（详见 README「phar（自包含单文件）」）。
 
 ## 发布前核对清单
 
