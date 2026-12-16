@@ -56,21 +56,22 @@ the mirror is cleaned up automatically after each run.
 - run: vendor/bin/zpte lint templates/*.htm
 ```
 
-Exit codes:
+Exit codes (per command, as actually emitted):
 
-- `0` — all templates passed
-- `1` — lint-level failure: file not found, or a catchable exception during
-  compilation (reported per file, the run continues)
-- `2` — usage or environment error: unknown command, missing file arguments,
-  or the engine repo not located
-- `255` — engine `halt()`: a structural/compile error made the engine exit
-  directly (lint does not intercept it)
+- `lint`: `0` all passed; `1` a file is missing or a catchable compile exception
+  occurred (reported per file, the run continues); `2` no file arguments;
+  `255` the engine `halt()`ed on a structural/compile error (the run stops).
+- `validate`: `0` no structural errors; `1` structural errors found; `2` usage
+  error (missing directory argument).
+- `precompile`: `0` success; `1` missing arguments or a caught compile failure;
+  `255` the engine `halt()`ed on a structural/compile error.
+- `gate`: `0` passed; `1` a rendering inconsistency.
+- `help` (also `--help`, `-h`, or no command) exits `0`; an unknown command exits `2`.
 
-`lint` multi-file behaviour: files are checked one by one; catchable compile
-errors are reported per file and do not stop the run, but an engine `halt()`
-(255) terminates the whole process, so later files are not checked.
-`validate` / `precompile` / `gate` return `0` on success and `1` on any
-structural/compile failure.
+`lint` multi-file behaviour: files are checked one by one; a missing file or a
+catchable compile exception is reported per file and the run continues (final
+exit `1`), but an engine `halt()` (255) terminates the whole process, so later
+files are not checked.
 
 ## Requirements
 
@@ -136,16 +137,17 @@ phar 自包含引擎与全部官方插件，可在无引擎仓的机器直接运
 - run: vendor/bin/zpte lint templates/*.htm
 ```
 
-退出码：
+退出码（按命令实际行为）：
 
-- `0` — 全部模板通过
-- `1` — lint 层失败：文件不存在，或编译期抛出的可捕获异常（逐文件报告，运行继续）
-- `2` — 用法或环境错误：未知命令、缺文件参数，或引擎仓未定位到
-- `255` — 引擎 `halt()`：结构/编译错误触发引擎直接退出（lint 不拦截）
+- `lint`：`0` 全部通过；`1` 文件不存在或编译期抛出可捕获异常（逐文件报告，运行继续）；
+  `2` 缺文件参数；`255` 引擎 `halt()` 于结构/编译错误（运行中止）。
+- `validate`：`0` 无结构错误；`1` 发现结构错误；`2` 用法错误（缺目录参数）。
+- `precompile`：`0` 成功；`1` 缺参数或被捕获的编译失败；`255` 引擎 `halt()` 于结构/编译错误。
+- `gate`：`0` 通过；`1` 存在渲染不一致。
+- `help`（含 `--help` / `-h` / 无命令）退出 `0`；未知命令退出 `2`。
 
-`lint` 多文件行为：逐个文件检查；可捕获的编译错误逐文件报告、不中止运行，
-但引擎 `halt()`（255）会终止整个进程，后续文件不再检查。`validate` / `precompile`
-/ `gate` 成功返回 `0`，任一结构/编译失败返回 `1`。
+`lint` 多文件行为：逐个文件检查；文件不存在或可捕获的编译错误逐文件报告、
+运行继续（最终退出 `1`），但引擎 `halt()`（255）会终止整个进程，后续文件不再检查。
 
 ## 依赖
 

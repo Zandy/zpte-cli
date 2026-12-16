@@ -126,12 +126,15 @@ switch ($cmd) {
         if (is_file($deferPlugin)) {
             require_once $deferPlugin;
         }
+        // lint 编译期共享的临时缓存目录（parse 可能按需创建子目录/写片段缓存），
+        // 单次调用复用同一目录，结束后递归清理，避免多次运行在系统临时区累积
+        $lintTmpDir = sys_get_temp_dir() . '/zte_lint_' . uniqid();
         $fail = 0;
         foreach ($args as $f) {
             if (!is_file($f)) { fwrite(STDERR, "lint: 文件不存在：$f\n"); $fail = 1; continue; }
             $tpl = file_get_contents($f);
             try {
-                Zpte::parse($tpl, dirname($f) . '/', sys_get_temp_dir() . '/zte_lint_' . uniqid() . '/');
+                Zpte::parse($tpl, dirname($f) . '/', $lintTmpDir . '/');
                 echo "✓ $f\n";
             } catch (Exception $e) {
                 // PHP 5.6：仅 Throwable 无法捕获 Exception（Throwable 7.0 才引入）
@@ -143,9 +146,27 @@ switch ($cmd) {
                 $fail = 1;
             }
         }
+        // 递归清理 lint 临时目录（存在才清理，防首次未创建时误删）
+        if (is_dir($lintTmpDir)) {
+            $lintRii = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($lintTmpDir, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST
+            );
+            foreach ($lintRii as $p) {
+                if ($p->isDir()) {
+                    @rmdir($p->getPathname());
+                } else {
+                    @unlink($p->getPathname());
+                }
+            }
+            @rmdir($lintTmpDir);
+        }
         exit($fail);
 
-    case '' or 'help' or '--help' or '-h':
+    case '':
+    case 'help':
+    case '--help':
+    case '-h':
         echo <<<USAGE
 ZPTE 一体化 CLI
 
