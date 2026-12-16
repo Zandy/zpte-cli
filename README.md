@@ -67,6 +67,8 @@ Exit codes (per command, as actually emitted):
   `255` the engine `halt()`ed on a structural/compile error.
 - `gate`: `0` passed; `1` a rendering inconsistency.
 - `help` (also `--help`, `-h`, or no command) exits `0`; an unknown command exits `2`.
+- All commands: `2` for the shared environment error of a missing engine
+  repository (`Template.php`) or required engine script.
 
 `lint` multi-file behaviour: files are checked one by one; a missing file or a
 catchable compile exception is reported per file and the run continues (final
@@ -145,6 +147,7 @@ phar 自包含引擎与全部官方插件，可在无引擎仓的机器直接运
 - `precompile`：`0` 成功；`1` 缺参数或被捕获的编译失败；`255` 引擎 `halt()` 于结构/编译错误。
 - `gate`：`0` 通过；`1` 存在渲染不一致。
 - `help`（含 `--help` / `-h` / 无命令）退出 `0`；未知命令退出 `2`。
+- 所有命令：引擎仓（`Template.php`）或所需引擎脚本缺失时，共有环境错误退出 `2`。
 
 `lint` 多文件行为：逐个文件检查；文件不存在或可捕获的编译错误逐文件报告、
 运行继续（最终退出 `1`），但引擎 `halt()`（255）会终止整个进程，后续文件不再检查。
