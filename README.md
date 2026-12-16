@@ -56,7 +56,21 @@ the mirror is cleaned up automatically after each run.
 - run: vendor/bin/zpte lint templates/*.htm
 ```
 
-Exit codes: 0 all passed; 1 structural errors / compile failures; 2 usage or environment error.
+Exit codes:
+
+- `0` — all templates passed
+- `1` — lint-level failure: file not found, or a catchable exception during
+  compilation (reported per file, the run continues)
+- `2` — usage or environment error: unknown command, missing file arguments,
+  or the engine repo not located
+- `255` — engine `halt()`: a structural/compile error made the engine exit
+  directly (lint does not intercept it)
+
+`lint` multi-file behaviour: files are checked one by one; catchable compile
+errors are reported per file and do not stop the run, but an engine `halt()`
+(255) terminates the whole process, so later files are not checked.
+`validate` / `precompile` / `gate` return `0` on success and `1` on any
+structural/compile failure.
 
 ## Requirements
 
@@ -122,7 +136,16 @@ phar 自包含引擎与全部官方插件，可在无引擎仓的机器直接运
 - run: vendor/bin/zpte lint templates/*.htm
 ```
 
-退出码：0 全部通过；1 存在结构错误 / 编译失败；2 用法或环境错误。
+退出码：
+
+- `0` — 全部模板通过
+- `1` — lint 层失败：文件不存在，或编译期抛出的可捕获异常（逐文件报告，运行继续）
+- `2` — 用法或环境错误：未知命令、缺文件参数，或引擎仓未定位到
+- `255` — 引擎 `halt()`：结构/编译错误触发引擎直接退出（lint 不拦截）
+
+`lint` 多文件行为：逐个文件检查；可捕获的编译错误逐文件报告、不中止运行，
+但引擎 `halt()`（255）会终止整个进程，后续文件不再检查。`validate` / `precompile`
+/ `gate` 成功返回 `0`，任一结构/编译失败返回 `1`。
 
 ## 依赖
 

@@ -30,7 +30,9 @@ vendor/bin/zpte validate <模板目录>
 
 ## 发布前核对清单
 
-- [ ] `composer.json` 的 `require.php` 与实测最低版本一致（PHP >= 5.6）
+- [ ] `composer.json` 的 `require.php` 与实测最低版本一致（PHP >= 5.6），
+      引擎约束 `^1.22.0 || dev-main`（cache/defer 组件需引擎 v1.22.0）
+- [ ] `php tests/smoke.php` 全绿（lint/precompile 的 cache/defer 模板 + 退出码契约）
 - [ ] GitHub 上打发布 tag（v0.1.0）并推送
 - [ ] `php dist/zpte.phar` 四命令实测（validate/precompile/gate/lint）
 - [ ] README.md / README.en.md 安装说明与包页一致

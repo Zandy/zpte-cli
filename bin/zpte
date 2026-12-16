@@ -24,7 +24,7 @@ $candidates = array_merge($candidates, array(
     getenv('ZPTE_ENGINE_DIR') ?: '',
     dirname(__DIR__) . '/php-template-engine',       // CI 合并布局（cli 根同级）
     dirname(__DIR__) . '/../php-template-engine',    // 开发布局（两仓并列）
-    dirname(__DIR__, 2) . '/php-template-engine',
+    dirname(dirname(__DIR__)) . '/php-template-engine',   // PHP 5.6 兼容（dirname 仅单参）
     dirname(dirname(dirname(__DIR__))) . '/php-template-engine',
 ));
 foreach ($candidates as $c) {
@@ -120,15 +120,25 @@ switch ($cmd) {
     case 'lint':
         if (empty($args)) { fwrite(STDERR, "用法: zpte lint <模板文件...>\n"); exit(2); }
         require_once $engineDir . '/plugins/builtin.php';
+        // defer 组件插件（builtin.php 之外独立文件）：模板含 defer 组件时 lint 需要加载，
+        // 否则编译期 halt「需要加载 plugins/component-defer.php」
+        $deferPlugin = $engineDir . '/plugins/component-defer.php';
+        if (is_file($deferPlugin)) {
+            require_once $deferPlugin;
+        }
         $fail = 0;
         foreach ($args as $f) {
             if (!is_file($f)) { fwrite(STDERR, "lint: 文件不存在：$f\n"); $fail = 1; continue; }
             $tpl = file_get_contents($f);
-            $code = null;
             try {
-                Zandy_Template::parse($tpl, dirname($f) . '/', sys_get_temp_dir() . '/zte_lint_' . uniqid() . '/');
+                Zpte::parse($tpl, dirname($f) . '/', sys_get_temp_dir() . '/zte_lint_' . uniqid() . '/');
                 echo "✓ $f\n";
+            } catch (Exception $e) {
+                // PHP 5.6：仅 Throwable 无法捕获 Exception（Throwable 7.0 才引入）
+                echo "✗ $f: " . $e->getMessage() . "\n";
+                $fail = 1;
             } catch (Throwable $e) {
+                // PHP 7+：Error/TypeError 等非 Exception 类
                 echo "✗ $f: " . $e->getMessage() . "\n";
                 $fail = 1;
             }

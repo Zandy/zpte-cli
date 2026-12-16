@@ -4,7 +4,7 @@
     "license": "MIT",
     "require": {
         "php": ">=5.6",
-        "zandy/php-template-engine": "^1.20.5 || dev-main"
+        "zandy/php-template-engine": "^1.22.0 || dev-main"
     },
     "bin": ["bin/zpte"],
     "autoload": {

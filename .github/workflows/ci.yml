@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        php: ["7.2", "8.0", "8.6"]
+        php: ["5.6", "7.2", "8.0", "8.6"]
     steps:
       - name: 检出 zpte-cli 与引擎仓（同级 /workspace——bin/zpte 多级回退定位）
         run: |
@@ -33,7 +33,7 @@ jobs:
           cp -r /tmp/engineex/php-template-engine /workspace/
           cp -r /tmp/cliex/zpte-cli /workspace/
 
-      - name: 冒烟（help / lint 双退出码 / validate / precompile）
+      - name: 冒烟（help / lint 双退出码 / validate / precompile / tests/smoke）
         working-directory: /workspace/zpte-cli
         run: |
           php -l bin/zpte
@@ -42,3 +42,4 @@ jobs:
           if php bin/zpte lint tests/fixtures/broken/broken.htm > /dev/null 2>&1; then echo "broken.htm 不应通过" && exit 1; else echo "lint 失败用例退出码非零 ✓"; fi
           php bin/zpte validate tests/fixtures/tpl && echo "validate ✓"
           php bin/zpte precompile tests/fixtures/tpl /tmp/pc_cache && echo "precompile ✓"
+          php tests/smoke.php && echo "smoke ✓"

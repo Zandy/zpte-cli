@@ -22,7 +22,7 @@ $engineDir = getenv('ZPTE_ENGINE_DIR') ?: '';
 $candidates = array(
     $engineDir,
     dirname($root) . '/php-template-engine',
-    dirname($root, 2) . '/php-template-engine',
+    dirname(dirname($root)) . '/php-template-engine',   // PHP 5.6 兼容（dirname 仅单参）
 );
 $engineDir = null;
 foreach ($candidates as $c) {
