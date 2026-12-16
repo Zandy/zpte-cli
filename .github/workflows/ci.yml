@@ -14,7 +14,7 @@ jobs:
       CI_SERVER_URL: ${{ github.server_url }}
       CI_REPO: ${{ github.repository }}
     container:
-      image: docker.m.daocloud.io/library/php:${{ matrix.php }}-cli
+      image: php:${{ matrix.php }}-cli
     timeout-minutes: 10
     strategy:
       fail-fast: false
