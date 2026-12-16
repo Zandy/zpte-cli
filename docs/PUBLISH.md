@@ -10,9 +10,9 @@
 1. 登录 Packagist → Submit：
    - 仓库 URL 填 `https://github.com/Zandy/zpte-cli.git`
    - Packagist 拉取 composer.json 生成包页 `zandy/zpte-cli`
-2. 依赖包 `zandy/php-template-engine`：若引擎尚未上 Packagist，
-   先按同流程提交引擎仓（`zandy/php-template-engine`）——zpte-cli 的
-   composer.json `require` 引用该包名
+2. 依赖包 `zandy/php-template-engine`：引擎已发布至 Packagist
+   （当前要求 `^1.22.0 || dev-main`），Packagist 会自动解析依赖；
+   若后续依赖尚未发布的引擎新版本，须先发布对应引擎 tag
 3. 版本同步：Packagist 默认按 git tag 生成版本——打 `v0.1.0` tag 并
    推送后，包页出现对应版本（未打 tag 时只有 `dev-main`）
 4. 更新钩子（可选）：Packagist 包页 Settings → API Token 配合 GitHub
@@ -25,8 +25,8 @@ composer require --dev zandy/zpte-cli        # 拉取引擎依赖
 vendor/bin/zpte validate <模板目录>
 ```
 
-无引擎仓环境直接用 phar：`php build-phar.php` 产出自包含
-`dist/zpte.phar`（详见 README「phar（自包含单文件）」）。
+无引擎仓环境直接用 phar：`php -d phar.readonly=0 build-phar.php`
+产出自包含 `dist/zpte.phar`（详见 README「phar（自包含单文件）」）。
 
 ## 发布前核对清单
 
@@ -35,4 +35,5 @@ vendor/bin/zpte validate <模板目录>
 - [ ] `php tests/smoke.php` 全绿（lint/precompile 的 cache/defer 模板 + 退出码契约）
 - [ ] GitHub 上打发布 tag（v0.1.0）并推送
 - [ ] `php dist/zpte.phar` 四命令实测（validate/precompile/gate/lint）
-- [ ] README.md / README.en.md 安装说明与包页一致
+- [ ] README.md（中英双语单文件）与 docs/README.md 安装说明、命令及退出码契约一致
+- [ ] CHANGELOG.md 已记录本次发布版本与日期
