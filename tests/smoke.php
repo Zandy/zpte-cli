@@ -105,38 +105,38 @@ zpteSmokeExpect('validate 缺目录参数（用法错误 → 2）', $rc, 2);
 list($rc) = zpteSmokeRun($php, $zpteBin, 'precompile');
 zpteSmokeExpect('precompile 缺参数（用法错误 → 1）', $rc, 1);
 
-list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($cliRoot . '/tests/fixtures/tpl/ok.htm'));
-zpteSmokeExpect('lint ok.htm', $rc, 0);
+list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($cliRoot . '/tests/fixtures/tpl/ok.zpte.htm'));
+zpteSmokeExpect('lint ok.zpte.htm', $rc, 0);
 
 // broken 结构错误：退出 255（引擎 halt），输出含结构错误诊断、且无 PHP Fatal error
-list($rc, $out) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($cliRoot . '/tests/fixtures/broken/broken.htm'));
-zpteSmokeExpect('lint broken.htm（引擎 halt → 255）', $rc, 255);
-zpteSmokeExpectTrue('broken.htm 输出含结构错误诊断', strpos($out, '模板语法错误') !== false);
-zpteSmokeExpectTrue('broken.htm 输出不含 PHP Fatal error', stripos($out, 'fatal error') === false);
+list($rc, $out) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($cliRoot . '/tests/fixtures/broken/broken.zpte.htm'));
+zpteSmokeExpect('lint broken.zpte.htm（引擎 halt → 255）', $rc, 255);
+zpteSmokeExpectTrue('broken.zpte.htm 输出含结构错误诊断', strpos($out, '模板语法错误') !== false);
+zpteSmokeExpectTrue('broken.zpte.htm 输出不含 PHP Fatal error', stripos($out, 'fatal error') === false);
 
 // 多文件 lint：不存在文件 + 正常文件 → 退出 1，且两个文件都被处理
 list($rc, $out) = zpteSmokeRun(
     $php,
     $zpteBin,
-    'lint ' . escapeshellarg($cliRoot . '/tests/fixtures/__不存在__.htm') . ' ' . escapeshellarg($cliRoot . '/tests/fixtures/tpl/ok.htm')
+    'lint ' . escapeshellarg($cliRoot . '/tests/fixtures/__不存在__.zpte.htm') . ' ' . escapeshellarg($cliRoot . '/tests/fixtures/tpl/ok.zpte.htm')
 );
 zpteSmokeExpect('lint 多文件（不存在 + 正常）→ 1', $rc, 1);
 zpteSmokeExpectTrue('多文件：不存在文件被报告', strpos($out, '文件不存在') !== false);
 zpteSmokeExpectTrue('多文件：正常文件被处理（✓）', strpos($out, '✓') !== false);
 
-list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($cliRoot . '/tests/fixtures/__不存在__.htm'));
+list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($cliRoot . '/tests/fixtures/__不存在__.zpte.htm'));
 zpteSmokeExpect('lint 文件不存在（lint 层失败 → 1）', $rc, 1);
 
 // ── cache / defer 组件模板 ──
 
-list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($fixtureDir . '/cache.htm'));
-zpteSmokeExpect('lint cache.htm', $rc, 0);
+list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($fixtureDir . '/cache.zpte.htm'));
+zpteSmokeExpect('lint cache.zpte.htm', $rc, 0);
 
-list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($fixtureDir . '/defer.htm'));
-zpteSmokeExpect('lint defer.htm', $rc, 0);
+list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($fixtureDir . '/defer.zpte.htm'));
+zpteSmokeExpect('lint defer.zpte.htm', $rc, 0);
 
-list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($fixtureDir . '/cache-defer.htm'));
-zpteSmokeExpect('lint cache-defer.htm', $rc, 0);
+list($rc) = zpteSmokeRun($php, $zpteBin, 'lint ' . escapeshellarg($fixtureDir . '/cache-defer.zpte.htm'));
+zpteSmokeExpect('lint cache-defer.zpte.htm', $rc, 0);
 
 // ── precompile ──
 

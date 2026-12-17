@@ -53,8 +53,14 @@ the mirror is cleaned up automatically after each run.
 ```yaml
 # e.g. GitHub Actions
 - run: vendor/bin/zpte validate templates/ --quiet
-- run: vendor/bin/zpte lint templates/*.htm
+- run: vendor/bin/zpte lint templates/*.zpte.htm
 ```
+
+Template suffixes: `.zpte.htm` is recommended for new templates (previewable
+as HTML in a browser with a dedicated file type); `.zpte` is also supported
+(native `.zpte` resolution and CLI directory scanning are in engine `main` /
+the next release; released engine versions should use `.zpte.htm`); legacy
+`.htm` remains fully compatible.
 
 Exit codes (per command, as actually emitted):
 
@@ -136,8 +142,12 @@ phar 自包含引擎与全部官方插件，可在无引擎仓的机器直接运
 ```yaml
 # 例：GitHub Actions
 - run: vendor/bin/zpte validate templates/ --quiet
-- run: vendor/bin/zpte lint templates/*.htm
+- run: vendor/bin/zpte lint templates/*.zpte.htm
 ```
+
+模板后缀：新增模板推荐 `.zpte.htm`（浏览器可直接以 HTML 预览 + 专属文件类型）；
+同时支持 `.zpte`（纯 `.zpte` 原生解析与 CLI 目录扫描在引擎 main / 下一版本提供，
+已发布引擎版本请用 `.zpte.htm`）；旧 `.htm` 后缀仍完全兼容。
 
 退出码（按命令实际行为）：
 

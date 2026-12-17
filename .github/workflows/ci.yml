@@ -38,8 +38,8 @@ jobs:
         run: |
           php -l bin/zpte
           php bin/zpte help > /dev/null && echo "help ✓"
-          php bin/zpte lint tests/fixtures/tpl/ok.htm && echo "lint 通过用例 ✓"
-          if php bin/zpte lint tests/fixtures/broken/broken.htm > /dev/null 2>&1; then echo "broken.htm 不应通过" && exit 1; else echo "lint 失败用例退出码非零 ✓"; fi
+          php bin/zpte lint tests/fixtures/tpl/ok.zpte.htm && echo "lint 通过用例 ✓"
+          if php bin/zpte lint tests/fixtures/broken/broken.zpte.htm > /dev/null 2>&1; then echo "broken.zpte.htm 不应通过" && exit 1; else echo "lint 失败用例退出码非零 ✓"; fi
           php bin/zpte validate tests/fixtures/tpl && echo "validate ✓"
           php bin/zpte precompile tests/fixtures/tpl /tmp/pc_cache && echo "precompile ✓"
           php tests/smoke.php && echo "smoke ✓"

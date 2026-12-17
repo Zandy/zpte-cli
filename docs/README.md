@@ -14,7 +14,7 @@ vendor/bin/zpte validate templates/ --audit
 vendor/bin/zpte validate templates/ --json
 
 # 单文件编译检查（支持多文件；支持组件 cache / defer 模板）
-vendor/bin/zpte lint templates/index.htm templates/partial.htm
+vendor/bin/zpte lint templates/index.zpte.htm templates/partial.zpte.htm
 
 # 部署期预编译全部模板（加载全部官方插件并做渲染校验）
 vendor/bin/zpte precompile templates/ var/cache/zpte
@@ -24,6 +24,8 @@ vendor/bin/zpte gate 8
 ```
 
 使用自包含 phar 时，将 `vendor/bin/zpte` 替换为 `php dist/zpte.phar` 即可。
+
+新增模板推荐 `.zpte.htm` 后缀（浏览器可直接预览 + 专属文件类型）；`.zpte` 后缀同样支持（纯 `.zpte` 原生解析与 CLI 目录扫描在引擎 main / 下一版本提供，已发布引擎版本请用 `.zpte.htm`）；旧 `.htm` 后缀仍完全兼容。
 
 ## 引擎定位
 
